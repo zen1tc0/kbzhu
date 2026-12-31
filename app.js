@@ -180,32 +180,39 @@ function txDone(t) {
   });
 }
 
-/** Заполнение встроенной базы при первом запуске. */
+/**
+ * Заполнение встроенной базы: при первом запуске — целиком, при каждом
+ * последующем — добавляются только отсутствующие по имени позиции (новые
+ * версии базы доезжают до старых установок). Пользовательские продукты,
+ * изменения и удаления не затрагиваются, кроме точно совпадающих имён.
+ */
 async function seedIfNeeded() {
-  const count = await new Promise((resolve, reject) => {
-    tx(['products'], 'readonly').then((t) => {
-      const req = t.objectStore('products').count();
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  });
-  if (count > 0) return;
+  const all = await getAll('products');
   const now = Date.now();
   const t = await tx(['products'], 'readwrite');
   const store = t.objectStore('products');
-  SEED_PRODUCTS.forEach(([name, category, kcal, protein, fat, carbs], i) => {
-    store.add({
-      id: i + 1,
-      name,
-      category,
-      kcal,
-      protein,
-      fat,
-      carbs,
-      isCustom: false,
-      createdAt: now,
+  if (all.length === 0) {
+    SEED_PRODUCTS.forEach(([name, category, kcal, protein, fat, carbs], i) => {
+      store.add({
+        id: i + 1,
+        name,
+        category,
+        kcal,
+        protein,
+        fat,
+        carbs,
+        isCustom: false,
+        createdAt: now,
+      });
     });
-  });
+  } else {
+    const names = new Set(all.map((p) => p.name));
+    SEED_PRODUCTS.forEach(([name, category, kcal, protein, fat, carbs]) => {
+      if (!names.has(name)) {
+        store.add({ name, category, kcal, protein, fat, carbs, isCustom: false, createdAt: now });
+      }
+    });
+  }
   await txDone(t);
 }
 

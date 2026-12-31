@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const CACHE = 'kbzhu-v3';
+const CACHE = 'kbzhu-v4';
 
 const ASSETS = [
   './',

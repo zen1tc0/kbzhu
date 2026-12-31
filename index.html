@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>КБЖУ</title>
+  <meta name="description" content="Счётчик калорий и БЖУ: рецепты, продукты, история. Всё хранится локально на устройстве.">
+  <meta name="theme-color" content="#2E7D32">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="КБЖУ">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <div id="overlay-root"></div>
+  <div id="toast-root" aria-live="assertive"></div>
+  <script src="seeds.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Service worker — только там, где доступен (HTTPS/localhost);
+    // в локальной сети по http молча пропускаем, данные и так в IndexedDB.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
